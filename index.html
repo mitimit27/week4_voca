@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flora and Ulysses Vocabulary Test</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f8fafc; --text: #1e293b; }
+        body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; }
+        .container { width: 100%; max-width: 600px; background: white; padding: 30px; border-radius: 20px; shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .progress { height: 6px; background: #e2e8f0; border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: 0.3s; }
+        .question-num { color: var(--primary); font-weight: bold; font-size: 0.9rem; }
+        .question-text { font-size: 1.25rem; font-weight: 700; margin: 10px 0; line-height: 1.4; }
+        .hint { font-size: 0.85rem; color: #64748b; background: #f1f5f9; padding: 10px; border-radius: 8px; margin-bottom: 20px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { padding: 15px; border: 2px solid #e2e8f0; border-radius: 12px; background: white; cursor: pointer; text-align: left; font-size: 1rem; transition: 0.2s; }
+        .option-btn:hover { border-color: var(--primary); background: #f5f3ff; }
+        .option-btn.correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+        .option-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+        .next-btn { width: 100%; margin-top: 20px; padding: 15px; background: var(--text); color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; display: none; }
+        .result { text-align: center; display: none; }
+        .result h2 { font-size: 2rem; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="quiz-section">
+            <div class="header">
+                <div class="question-num" id="q-count">Question 1 / 20</div>
+                <div class="progress"><div class="progress-bar" id="pb"></div></div>
+            </div>
+            <div id="q-area">
+                <div class="question-text" id="q-txt">질문 텍스트</div>
+                <div class="hint" id="q-hint">힌트 내용</div>
+                <div class="options" id="opts"></div>
+            </div>
+            <button class="next-btn" id="n-btn" onclick="nextQuestion()">다음 문제로 이동</button>
+        </div>
+
+        <div id="result-section" class="result">
+            <div style="font-size: 4rem;">✨</div>
+            <h2>테스트 완료!</h2>
+            <p id="score-txt" style="font-size: 1.2rem; color: #64748b;"></p>
+            <button onclick="location.reload()" style="margin-top:20px; padding:12px 25px; border-radius:8px; border:none; background:var(--primary); color:white; cursor:pointer;">다시 풀기</button>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            { w: "Surreptitiously", m: "몰래/비밀스럽게", h: "플로라가 엄마 몰래 상자 뚜껑을 열 때의 동작입니다." },
+            { w: "Euphemism", m: "완곡어법", h: "고통스러운 진실을 돌려 말하는 방식 (닥터 미샴 강조 단어)" },
+            { w: "Amnesia", m: "기억상실", h: "울리세스가 과거를 잊었는지 확인하는 테스트의 주제입니다." },
+            { w: "Literally", m: "말 그대로", h: "비유가 아닌 실제 상황임을 강조할 때 자주 쓰입니다." },
+            { w: "Philosophy", m: "철학", h: "미샴 박사의 정체성이자 세상을 보는 깊은 시선입니다." },
+            { w: "Outrage", m: "분노/격분", h: "부당한 상황에서 느껴지는 아주 강한 화입니다." },
+            { w: "Administer", m: "실시하다", h: "구호 기술(CPR) 등을 직접 적용할 때 사용합니다." },
+            { w: "Concussion", m: "뇌진탕", h: "다람쥐가 머리를 부딪혀 겪게 된 물리적 충격입니다." },
+            { w: "Monstrous", m: "기괴한/끔찍한", h: "다람쥐 시선에서 본 인간의 화장한 얼굴을 뜻합니다." },
+            { w: "Desire", m: "욕구/바람", h: "마음속 깊이 진정으로 원하는 것을 의미합니다." },
+            { w: "Insincere", m: "진심이 없는", h: "웨이트리스 리타의 가식적인 태도를 묘사합니다." },
+            { w: "Outwit", m: "~보다 한 수 앞서다", h: "지혜를 발휘해 상대방을 이기는 것입니다." },
+            { w: "Vengeance", m: "복수/맹렬함", h: "당한 것에 대해 앙갚음을 하려는 의지입니다." },
+            { w: "Instinct", m: "본능", h: "배우지 않아도 저절로 반응하게 되는 힘입니다." },
+            { w: "Dislodge", m: "몰아내다/제거하다", h: "붙어 있는 것을 억지로 떼어내거나 쫓아냅니다." },
+            { w: "Captivated", m: "매료된", h: "마음을 완전히 사로잡힌 상태입니다." },
+            { w: "Dilated", m: "확장된", h: "놀라거나 흥분해서 눈동자가 커진 상태입니다." },
+            { w: "Replica", m: "복제품", h: "진짜와 똑같이 만든 가짜 물건입니다." },
+            { w: "Narrowed", m: "눈을 찌푸리다", h: "의심스럽거나 집중할 때 눈을 가늘게 뜨는 것입니다." },
+            { w: "Departed", m: "떠난 (죽은)", h: "죽음을 완곡하게 표현할 때 사용하기도 합니다." }
+        ];
+
+        let cur = 0;
+        let score = 0;
+        let clicked = false;
+
+        function load() {
+            clicked = false;
+            const q = data[cur];
+            document.getElementById('q-count').innerText = `Question ${cur + 1} / ${data.length}`;
+            document.getElementById('pb').style.width = `${((cur+1)/data.length)*100}%`;
+            document.getElementById('q-txt').innerText = `"${q.w}" 의 올바른 뜻은?`;
+            document.getElementById('q-hint').innerText = `[맥락 힌트] ${q.h}`;
+            document.getElementById('n-btn').style.display = 'none';
+
+            const optsArea = document.getElementById('opts');
+            optsArea.innerHTML = '';
+
+            let choices = [q.m];
+            while(choices.length < 4) {
+                let r = data[Math.floor(Math.random()*data.length)].m;
+                if(!choices.includes(r)) choices.push(r);
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach(c => {
+                const b = document.createElement('button');
+                b.className = 'option-btn';
+                b.innerText = c;
+                b.onclick = () => check(b, c === q.m);
+                optsArea.appendChild(b);
+            });
+        }
+
+        function check(btn, isCorrect) {
+            if(clicked) return;
+            clicked = true;
+            if(isCorrect) { score++; btn.classList.add('correct'); }
+            else { btn.classList.add('wrong'); }
+            
+            document.getElementById('n-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            cur++;
+            if(cur < data.length) load();
+            else showResult();
+        }
+
+        function showResult() {
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('result-section').style.display = 'block';
+            document.getElementById('score-txt').innerText = `20문제 중 ${score}문제를 맞히셨습니다!`;
+        }
+
+        load();
+    </script>
+</body>
+</html>
